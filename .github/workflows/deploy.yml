@@ -1,0 +1,26 @@
+name: Deploy Sesame CSM to Modal
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install modal
+      - name: Set Modal token
+        env:
+          MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+          MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+        run: |
+          modal token set --token-id "$MODAL_TOKEN_ID" --token-secret "$MODAL_TOKEN_SECRET" --profile=islamboghazi2003
+          modal profile activate islamboghazi2003
+      - name: Create HF secret on Modal
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: modal secret create huggingface-secret HF_TOKEN="$HF_TOKEN" --force
+      - run: modal deploy modal_app.py
