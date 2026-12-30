@@ -32,10 +32,10 @@ class SesameCSM:
         import torch
         from transformers import AutoProcessor, CsmForConditionalGeneration
 
-        self.device = "cuda"
+        self.device = "cpu"
         self.processor = AutoProcessor.from_pretrained("sesame/csm-1b")
         self.model = CsmForConditionalGeneration.from_pretrained(
-            "sesame/csm-1b", torch_dtype=torch.bfloat16
+            "sesame/csm-1b", torch_dtype=torch.float32
         ).to(self.device)
 
     @modal.asgi_app()
@@ -69,7 +69,7 @@ class SesameCSM:
                 "status": "ok",
                 "provider": "cloud",
                 "model": "sesame/csm-1b",
-                "device": "cuda",
+                "device": "cpu",
             }
 
         @api.post("/generate")
