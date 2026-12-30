@@ -21,7 +21,7 @@ image = (
 
 @app.cls(
     image=image,
-    gpu="L4",
+    gpu="T4",
     secrets=[modal.Secret.from_name("huggingface-secret")],
     scaledown_window=300,
     timeout=600,
